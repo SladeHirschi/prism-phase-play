@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prism Phase">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Prism Phase</title>
+<link rel="stylesheet" href="app.css">
+<link rel="preload" as="image" href="shared/title/logo_phase.png">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<button id="pauseBtn" class="glass-btn round hidden" aria-label="Pause"><i></i><i></i></button>
+<div id="fps" class="hidden"></div>
+<div id="xfade"></div>   <!-- the transition into a level (game.js goTo) -->
+
+<!-- the title screen (js/title.js): a level plays behind the logo; tap to start -->
+<section id="scrTitle" class="screen title hidden">
+  <canvas id="titleBg"></canvas><canvas id="titleBg2"></canvas>
+  <div class="tdim" id="titleDim"></div>
+  <div class="tcol">
+    <img class="tlogo" id="titleLogo" src="shared/title/logo_phase.png" alt="Prism Phase">
+    <div class="tword hidden" id="titleWord">PRISM PHASE</div>
+    <div class="tsub" id="titleSub">BE THE COLOR, OR BE TAKEN APART</div>
+    <button class="tstart" id="titleStart" aria-label="Start"><img src="shared/title/btn_start_violet.png" alt=""><span>TAP TO START</span></button>
+    <div class="row small" id="titleRow"><button class="hexbtn" id="titleShop">Shop</button><button class="hexbtn" id="titleSettings">Settings</button></div>
+  </div>
+</section>
+
+<!-- screens (temporary until the menu labs land) -->
+<!-- the launch screen (desktop's showLaunch): name, the level's colours echoed out, best, Play -->
+<section id="scrStart" class="screen launch">
+  <div class="echoes" id="startEchoes"></div>
+  <div class="lhead">
+    <div class="eyebrow" id="startEyebrow">2 COLORS · LEVEL 1</div>
+    <h1 class="spaced" id="startName">FIRST LIGHT</h1>
+    <div class="stats" id="startStats"></div>
+  </div>
+  <button class="play" id="startGo"><span>PLAY</span><b>&#9654;</b></button>
+  <div class="row small">
+    <button class="hexbtn" id="startLevels">Levels</button>
+    <button class="hexbtn" id="startTut">Tutorial</button>
+    <button class="hexbtn" id="startShop">Shop</button>
+    <button class="hexbtn" id="startLab">Lab</button>
+  </div>
+</section>
+
+<section id="scrPause" class="screen hidden">
+  <div class="sheet center">
+    <div class="eyebrow">PAUSED</div>
+    <h1 id="pauseName"></h1>
+    <button class="cta" id="pauseResume">Resume</button>
+    <div class="row">
+      <button class="pill" id="pauseRestart">Restart</button>
+      <button class="pill" id="pauseLab">Piece Lab</button>
+      <button class="pill" id="pauseLevels">Levels</button>
+      <button class="pill" id="pauseTake">Share take</button>
+    </div>
+  </div>
+</section>
+
+<!-- cleared (desktop's won screen): the level's colours echoed outward, CLEARED, the results boxed -->
+<section id="scrWon" class="screen won hidden">
+  <div class="echoes" id="wonEchoes"></div>
+  <div class="eyebrow ruled" id="wonEyebrow"></div>
+  <h1 class="spaced big" id="wonWord">CLEARED</h1>
+  <div class="results" id="wonResults"></div>
+  <div class="row wonbtns"><button class="play" id="wonRetry"><span>RETRY</span></button><button class="play" id="wonLevels"><span>LEVELS</span></button></div>
+  <div class="row small"><button class="hexbtn" id="wonTake">Share take</button></div>
+</section>
+
+<!-- shattered (desktop's over screen): what got you, drawn; why; how far; Retry -->
+<section id="scrOver" class="screen over hidden">
+  <div class="overcard">
+    <canvas id="overArt" width="360" height="360"></canvas>
+    <div class="overtext">
+      <div class="eyebrow" id="overEyebrow"></div>
+      <h2 id="overTitle"></h2>
+      <div class="tip" id="overTip"></div>
+      <div class="stats" id="overStats"></div>
+      <button class="play dim" id="overRetry"><span>RETRY</span></button>
+      <div class="row small"><button class="hexbtn" id="overLevels">Levels</button><button class="hexbtn" id="overTake">Share take</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="scrShop" class="screen hidden">
+  <div class="sheet wide">
+    <div class="shophead"><div class="eyebrow">SHOP</div><div class="wallet"><i class="orbdot"></i><b id="shopOrbs">0</b> orbs</div><button class="pill" id="shopDone">Done</button></div>
+    <div id="shopGrid" class="scroll"></div>
+    <div class="sub shopnote">Orbs bank when you clear a level with One hit on. Each orb pays once: next time it shows faded.</div>
+    <button class="pill close" id="shopClose">Close</button>
+  </div>
+</section>
+
+<!-- level select: one card per level, swiped between; colour-count tabs on top -->
+<section id="scrLevels" class="screen cards hidden">
+  <div class="cardhead">
+    <button class="hexbtn" id="levelsClose">&larr; Back</button>
+    <div class="tiers" id="tiers"></div>
+    <div class="headr"><div class="wallet"><i class="orbdot"></i><b id="gridOrbs">0</b></div><button class="gearbtn glass-btn" id="levelsSettings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
+  </div>
+  <div class="track" id="cardTrack"></div>
+  <div class="cardfoot">
+    <button class="arrow" id="cardPrev">&#8249;</button>
+    <div class="pdots" id="cardDots"></div>
+    <button class="arrow" id="cardNext">&#8250;</button>
+  </div>
+  <button class="hexbtn stylebtn" id="cardStyle">Style</button>
+</section>
+
+<!-- settings (js/settings.js) -->
+<section id="scrSettings" class="screen settings hidden">
+  <div class="setsheet">
+    <div class="sethead"><h2>Settings</h2><button class="setclose" id="setClose" aria-label="Close">&times;</button></div>
+    <div class="setcols">
+      <div class="setcol">
+        <div class="setlabel">Sound</div>
+        <div class="setgroup">
+          <div class="setrow"><i class="ico" style="--ic:#ff5f7e"><svg viewBox="0 0 24 24"><path fill="#fff" d="M9 17.5V6l11-2.5v11.6a3 3 0 1 1-2-2.8V7.3L11 8.9v8.6a3 3 0 1 1-2-2.8z"/></svg></i><span>Music</span><input type="range" id="setMusic" min="0" max="1" step="0.01"></div>
+          <div class="setrow"><i class="ico" style="--ic:#ff9f43"><svg viewBox="0 0 24 24"><path fill="#fff" d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></i><span>Sound effects</span><input type="range" id="setSfx" min="0" max="1" step="0.01"></div>
+          <div class="setrow"><i class="ico" style="--ic:#34c77b"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2" fill="#fff"/><path d="M4 8v8M20 8v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></i><span>Haptics</span><button class="switch" id="setHaptics" role="switch"><i></i></button></div>
+        </div>
+      </div>
+      <div class="setcol">
+        <div class="setlabel">Help</div>
+        <div class="setgroup">
+          <button class="setrow tap" id="setTutorial"><i class="ico" style="--ic:#a970ff"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></i><span>Play the tutorial</span><b class="chev">&rsaquo;</b></button>
+          <button class="setrow tap" id="setOrbLab"><i class="ico" style="--ic:#2ec5d3"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z" fill="#fff"/></svg></i><span>Orb lab</span><b class="chev">&rsaquo;</b></button>
+        </div>
+        <div class="setlabel">Data</div>
+        <div class="setgroup">
+          <button class="setrow tap danger" id="setDelete"><i class="ico" style="--ic:#ff453a"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></i><span>Delete progress</span><b class="chev">&rsaquo;</b></button>
+        </div>
+        <div class="setfoot">Levels, orbs, shop items and settings are kept on this phone.</div>
+      </div>
+    </div>
+    <div class="confirm hidden" id="setConfirm">
+      <div class="confbox">
+        <i class="ico big" style="--ic:#ff453a"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></i>
+        <h3>Delete all progress?</h3>
+        <p>Every cleared level, your orbs, shop items and settings are erased (your tuned look stays). This can&rsquo;t be undone.</p>
+        <div class="confrow"><button class="confbtn" id="setCancel">Cancel</button><button class="confbtn red" id="setDeleteYes">Delete</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="safeProbe"></div>
+<div id="rotate">Turn your phone sideways</div>
+
+<!-- shims the desktop files expect, then the desktop logic, then the phone game -->
+<script src="js/shims.js"></script>
+<script>PM.WEB = {"levels":["custom-mu7vh3ua","custom-mug89ubq","custom-mu7ag6sw","custom-mv615tvd","custom-muipveu7","custom-mu9br5cd","custom-mv616prx","custom-mugikste","custom-mud8yc6g"],"posthogKey":"","posthogHost":"https://us.i.posthog.com","build":"2026-12-01T23:42"};</script>
+<script src="shared/js/util.js"></script>
+<script src="shared/js/level.js"></script>
+<script src="shared/js/hazards.js"></script>
+<script src="shared/js/beam.js"></script>
+<script src="shared/js/boss-looks.js"></script>
+<script src="shared/js/my-levels.js"></script>
+<script src="shared/js/claude-levels.js"></script>
+<script src="shared/js/card-clips.js"></script>
+<script src="js/look.js"></script>
+<script src="js/skins.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/lab-floor.js"></script>
+<script src="js/orb-look.js"></script>
+<script src="js/faces.js"></script>
+<script src="js/bg.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/won-hero.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/takes.js"></script>
+<script>PM.labMode = false;</script>
+<script src="js/web.js"></script>
+<script src="js/title.js"></script>
+<script src="js/game.js"></script>
+<script>if (PM.labMode) document.write('<script src="js/lab.js"><\/script>');</script>
+</body>
+</html>
