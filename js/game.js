@@ -1074,6 +1074,7 @@
   }
   function pause() {
     if (G.state !== 'play' && G.state !== 'intro') return;
+    if (PM.film && PM.film.busy) return;   // a film render runs on in a background tab
     G.pausedFrom = G.state; G.state = 'paused'; A.pause(); I.reset();
     $('pauseName').textContent = G.entry ? G.entry.name : 'PIECE LAB';
     showScreen('scrPause');
@@ -1100,7 +1101,7 @@
       const cv = document.createElement('canvas'); cv.width = cv.height = 72 * 2;
       b.appendChild(cv); b.insertAdjacentHTML('beforeend', `<i class="tier">${sk.tier || 'common'}</i>${sk.name}<small>${on ? 'Wearing' : own ? 'Owned' : sk.price + ' orbs'}</small>`);
       b.onclick = () => {
-        if (!own) { if (W.orbs < sk.price) { A.play('ui'); PM.haptic('rigid'); return; } W.orbs -= sk.price; W.owned.push(sk.id); A.play('finale'); PM.haptic('heavy'); }
+        if (!own) { if (W.orbs < sk.price) { A.play('ui'); PM.haptic('rigid'); return; } W.orbs -= sk.price; W.owned.push(sk.id); A.play('ui');   /* for now: the menu hover, not the level-end sound */ PM.haptic('heavy'); }
         else A.play('ui');
         W.skin = sk.id; PM.saveWallet(); showShop();
       };
@@ -1147,12 +1148,12 @@
   let hidAudio = false;
   const menuFade = to => { if (!menu.src || !A.ctx) return; const g = menu.g.gain, t = A.ctx.currentTime;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + 0.08); };
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      pause();
-      if (G.state !== 'paused') { menuFade(0); A.pause(); hidAudio = true; }
-    } else if (hidAudio) { hidAudio = false; A.resume(); menuFade((TRACKS.title.gain || 0.75) * PM.settings.music); }
-  });
+  const away = () => { pause(); if (G.state !== 'paused' && !hidAudio) { menuFade(0); A.pause(); hidAudio = true; } };
+  const back = () => { if (hidAudio) { hidAudio = false; A.resume(); menuFade((TRACKS.title.gain || 0.75) * PM.settings.music); } };
+  document.addEventListener('visibilitychange', () => (document.hidden ? away() : back()));
+  // the app calls these on resign/become active: a screen lock freezes the page before visibilitychange
+  // gets to fade the sound, and the half-played buffer stutters out
+  PM.appResign = away; PM.appActive = () => { if (!document.hidden) back(); };
   // web only (the app locks landscape): upright pauses behind the turn-sideways card; Android goes full screen and locks
   if (!NATIVE) {
     addEventListener('resize', () => { if (innerHeight > innerWidth) pause(); });

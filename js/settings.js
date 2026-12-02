@@ -3,7 +3,7 @@
    Kept as prismM.settings. Opened from the title (Settings) and the level select (the gear). */
 (function () {
   const $ = id => document.getElementById(id);
-  const S = Object.assign({ music: 1, sfx: 1, haptics: true }, (() => { try { return JSON.parse(localStorage.getItem('prismM.settings') || '{}'); } catch (e) { return {}; } })());
+  const S = Object.assign({ music: 1, sfx: 1, haptics: true, look: 'classic' }, (() => { try { return JSON.parse(localStorage.getItem('prismM.settings') || '{}'); } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem('prismM.settings', JSON.stringify(S)); } catch (e) {} };
   PM.settings = S;
 
@@ -20,6 +20,7 @@
     $('setMusic').value = S.music; $('setSfx').value = S.sfx;
     for (const el of [$('setMusic'), $('setSfx')]) el.style.setProperty('--p', (el.value * 100) + '%');
     $('setHaptics').classList.toggle('on', S.haptics); $('setHaptics').setAttribute('aria-checked', S.haptics);
+    const las = S.look === 'lasers'; $('setLasers').classList.toggle('on', las); $('setLasers').setAttribute('aria-checked', las);
   }
   function open() { const G = PM.game; G.audio.unlock(); G.audio.play('ui'); $('setConfirm').classList.add('hidden'); paint(); $('scrSettings').classList.remove('hidden'); }
   function close() { PM.game.audio.play('ui'); $('scrSettings').classList.add('hidden'); }
@@ -36,6 +37,8 @@
   $('setSfx').oninput = e => { S.sfx = +e.target.value; save(); paint(); if (PM.audio.sfxGain) PM.audio.sfxGain.gain.value = S.sfx; };
   $('setSfx').onchange = () => PM.audio.play('swap');   // hear where it landed
   $('setHaptics').onclick = () => { S.haptics = !S.haptics; save(); paint(); PM.haptic('selection'); PM.audio.play('ui'); };
+  // the desktop's Look > Lasers (shared/js/laser-lab.js reads PM.settings.look)
+  $('setLasers').onclick = () => { S.look = S.look === 'lasers' ? 'classic' : 'lasers'; save(); paint(); PM.haptic('selection'); PM.audio.play('ui'); };
   $('setTutorial').onclick = () => {
     $('scrSettings').classList.add('hidden'); const G = PM.game;
     G.audio.play('enter'); G.startTutorial();

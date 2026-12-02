@@ -308,6 +308,7 @@
       g.globalAlpha = 1;
       if (pk > 0.01 && LK.phaseGlow > 0) phaseGlow(g, P, pk);
     }
+    if (window.LASERLAB && G.state !== 'menu') LASERLAB.walls(g, G);   // Lasers look: panelled walls, over the hazards, under the fx
     G.fx.draw(g);
     g.restore();
     g.setTransform(dpr, 0, 0, dpr, 0, 0);

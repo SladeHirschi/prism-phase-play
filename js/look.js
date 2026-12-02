@@ -94,7 +94,7 @@ PM.LOOK = {
   // particles & flashes (counts are before the global `particles` multiplier)
   fxShape: 'square', swapBurst: 8, swapRingOn: true, swapScreenFlash: 0,
   pickupBurst: 14, pickupRings: 1, pickupFlash: 0, finaleFlash: 0.2, phaseSparks: 6,
-  waveLiveFlash: 0, bloomFlash: 0, deathShards: 26, deathFlash: 0.18, shakeAmt: 8, dust: 40, dustAlpha: 0.18,
+  waveLiveFlash: 0, bloomFlash: 0, deathShards: 26, deathFlash: 0.18, shakeAmt: 8, dust: 0, dustAlpha: 0.15,
   // level intro: the hex floor lights up from the cube outward, then the cube lands
   intro: 'hex', introTime: 1.3, introFront: 'white', introGlow: 0.7, introSparks: 1,
   arriveFlash: 0.16, arriveRings: true, arriveShake: 0.12, retryIntro: 'quick',
