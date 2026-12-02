@@ -79,7 +79,9 @@
     G.dpr = fv ? fv.dpr : Math.min(devicePixelRatio || 1, LK.renderScale || 2);
     cv.width = Math.round(G.W * G.dpr); cv.height = Math.round(G.H * G.dpr);
     const cs = getComputedStyle($('safeProbe'));
-    const [t, r, b, l] = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(v => parseFloat(v) || 0);
+    // web: the whole screen, as in the app. A home-screen page reports wide side insets the app doesn't,
+    // which shrank the arena so side waves warned from inside the screen and the sticks sat inward
+    const [t, r, b, l] = NATIVE ? [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(v => parseFloat(v) || 0) : [0, 0, 0, 0];
     G.safe = fv ? Object.assign({}, fv.safe) : { x: l, y: t, w: G.W - l - r, h: G.H - t - b };
     const k = G.safe.h / 720;     // world: the desktop's 720-tall arena, as wide as the phone makes it
     G.view = { k, ox: G.safe.x, oy: G.safe.y };
@@ -89,8 +91,7 @@
     clampPlayer();
   }
   function layoutSticks() {
-    // web: from the screen's corners, as in the app (a home-screen page reports wide side insets the app doesn't)
-    const R = 56 * LK.ctrlSize, S = NATIVE ? G.safe : { x: 0, y: 0, w: G.W, h: G.H };
+    const R = 56 * LK.ctrlSize, S = G.safe;
     G.homes.move = { x: S.x + LK.stickInsetX + R, y: S.y + S.h - LK.stickInsetY - R };
     const Rc = LK.colorInput === 'donut' ? LK.donutR * LK.ctrlSize : R;
     G.homes.color = { x: S.x + S.w - LK.colorInsetX - Rc, y: S.y + S.h - LK.colorInsetY - Rc };
