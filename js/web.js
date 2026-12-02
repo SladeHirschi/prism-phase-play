@@ -69,6 +69,12 @@
   #webFb .acts .skip { background: none; opacity: .6; }`;
   document.head.appendChild(css);
 
+  // the shop: only the skins the demo's orbs can buy, in shop order (all 9 levels' orbs = the first 9 skins)
+  if (typeof MY_LEVELS !== 'undefined' && PM.SKINS) {
+    const orbs = MY_LEVELS.filter(l => W.levels.includes(l.id)).reduce((n, l) => n + (l.orbs || []).length, 0);
+    let spent = 0; PM.SKINS = PM.SKINS.filter(s => (spent += s.price) <= orbs);
+  }
+
   // dev-only buttons: the Piece Lab, and takes (they save through the dev server)
   // hidden, not removed: game.js wires them up and stops at a missing one
   for (const b of ['pauseLab', 'pauseTake', 'wonTake', 'overTake', 'setOrbLab']) { const el = document.getElementById(b); if (el) el.style.display = 'none'; }
