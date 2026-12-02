@@ -900,7 +900,7 @@
   const cardStyle = 'glass';   // the style switcher is gone; glass for everyone
   const car = { pos: 0, sel: 0, drag: null, loop: 0, last: 0, els: [] };
   // as wide as fits: the 16:9 preview plus ~120px of text has to clear the head and foot
-  const cardW = () => Math.min(380, innerWidth * 0.48, (innerHeight - 215) / 0.5625);
+  const cardW = () => Math.min(380, innerWidth * 0.48, (innerHeight - 245) / 0.5625);   // 245: header, arrows, and a gap above them
   const spacing = () => cardW() * 1.08;
   // a level's chart, drawn small: what its first seconds throw at you
   function drawMotif(cv, e) {
