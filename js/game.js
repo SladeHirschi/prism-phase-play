@@ -22,6 +22,19 @@
     }
     if (!DEMO) LEVELS.push({ colors, slot: 6, boss: true, level: PM.bossLevel(colors), name: 'PRISM CORE' });
   }
+  /* phone-only chart changes (the desktop level is untouched). FULL SPECTRUM: the run of side waves at 12–18s,
+     one every 0.55s, is too tight for thumbs; 1.5× the gap, and everything after it moved back to match */
+  const PHONE_TWEAKS = {
+    'custom-mud8yc6g': L => {
+      const a = 12, b = 18.05, k = 1.5, push = (b - a) * (k - 1);
+      L.events = L.events.map(e => {
+        if (e.t < a) return e;
+        const run = e.kind === 'wave' && e.angle === 0 && e.speed > 0.2 && e.t <= b;
+        return Object.assign({}, e, { t: +(run ? a + (e.t - a) * k : e.t + push).toFixed(3) });
+      });
+    },
+  };
+  for (const e of LEVELS) { const f = PHONE_TWEAKS[e.level.id]; if (f) { e.level = Object.assign({}, e.level); f(e.level); } }
   const store = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return d; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const progress = store('prismM.progress', {});
