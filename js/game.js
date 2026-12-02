@@ -746,8 +746,8 @@
     G.state = 'won'; I.enabled = false; I.reset(); if (G.mode === 'level') PM.stats.end('cleared', G);
     A.stopMusic(1.2);
     if (!G.boss) A.play('winNoOrbs');   // desktop's clear with orbs off (the phone's only kind of clear)
-    const rec = progress[G.entry.level.id] || {}, nOrbs = (G.entry.level.orbs || []).length;
-    G.badgesHad = { noHit: !!rec.noHit, all: !!rec.cleared && nOrbs > 0 && (rec.orbs || []).length >= nOrbs };
+    const rec = progress[G.entry.level.id] || {};
+    G.badgesHad = { noHit: !!rec.noHit };
     rec.cleared = true; rec.best = 100; if (G.player.cracks === 0) rec.noHit = true;
     // bank the orbs this clear caught for the first time
     const had = new Set(rec.orbs || []), fresh = [...G.caught].filter(i => !had.has(i));
@@ -849,12 +849,9 @@
     const hits = G.player.cracks;
     $('wonEyebrow').textContent = named(e);
     $('wonResults').innerHTML = stat('Hits', hits) + stat('Orbs', `<span class="gain">+${G.earned || 0}</span>`);
-    // the desktop's cleared badges: new ones pop in, ones already held sit lit, ones still to get stay dim
-    const n = (e.level.orbs || []).length, r = progress[e.level.id] || {}, had = G.badgesHad || {}, tc = rowColor(e.colors);
-    const all = n > 0 && (r.orbs || []).length >= n;
-    const mark = (src, label, state, c, d) => `<span class="wb ${state}" style="--c:${c};--d:${d}s"><img alt="" src="${src}"><i>${label}</i></span>`;
-    $('wonBadges').innerHTML = (n ? mark(PM.badges.light(tc, 44), 'EVERY ORB', all ? (had.all ? 'on' : 'new') : 'off', col(tc, 1.05, 1), 0.55) : '')
-      + mark(PM.badges.noHit(44), 'NO HIT', r.noHit ? (had.noHit ? 'on' : 'new') : 'off', '#dfe5ef', all && !had.all ? 0.85 : 0.55);
+    // the desktop's No Hit badge: pops in when new, lit when already held, dim while still to get
+    const r = progress[e.level.id] || {}, had = G.badgesHad || {};
+    $('wonBadges').innerHTML = `<span class="wb ${r.noHit ? (had.noHit ? 'on' : 'new') : 'off'}" style="--c:#dfe5ef;--d:0.55s"><img alt="" src="${PM.badges.noHit(44)}"><i>NO HIT</i></span>`;
     const next = LEVELS[current + 1];
     $('wonWord').innerHTML = [...'CLEARED'].map((c, i) => `<span style="animation-delay:${(0.15 + i * 0.06).toFixed(2)}s">${c}</span>`).join('');
     paintColors(e, $('wonEchoes'), true);
@@ -941,10 +938,8 @@
       el.className = 'lcard' + (e.boss ? ' boss' : '') + (r.cleared ? ' done' : '');
       el.style.setProperty('--tc', col(tc, 1.15, 1)); el.style.setProperty('--tcd', col(tc, 1, 0.3));
       el.style.setProperty('--edge', `linear-gradient(90deg, ${cs.map(c => col(c, 1.2, 1)).join(', ')})`);
-      // the desktop's two marks, top right once cleared: dim until earned
-      const feats = !r.cleared ? '' : '<span class="cfeats">' +
-        (n ? `<img class="${got >= n ? 'on' : ''}" alt="every orb" src="${PM.badges.light(tc, 22)}">` : '') +
-        `<img class="${r.noHit ? 'on' : ''}" alt="no hit" src="${PM.badges.noHit(22)}"></span>`;
+      // the desktop's No Hit mark, top right once cleared: dim until earned
+      const feats = !r.cleared ? '' : `<span class="cfeats"><img class="${r.noHit ? 'on' : ''}" alt="no hit" src="${PM.badges.noHit(22)}"></span>`;
       const pct = r.cleared ? 100 : (r.best || 0);
       el.innerHTML = `<div class="cnum">${e.colors}</div>
         <div class="ctop"><span>${e.boss ? 'BOSS' : 'LEVEL ' + e.slot}</span>${feats}</div>
