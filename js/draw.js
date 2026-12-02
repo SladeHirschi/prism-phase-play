@@ -10,7 +10,9 @@
 
   /* ---------------- helpers ---------------- */
   const lw = x => Math.max(0.75 / view.k, x * 1.25 * LK.lineWeight);   // game line widths, world units
-  const blur = x => x * view.k * DPR;                                  // shadowBlur ignores the transform
+  const blur = x => x * view.k * DPR;
+  // the orb's ring: the hairline floor at the game's own scale, so a card's small preview doesn't fatten it (×ringW)
+  const orbLw = () => Math.max(0.75 / ((PM.game && PM.game.view && PM.game.view.k) || view.k), 1.25 * LK.lineWeight);                                  // shadowBlur ignores the transform
   function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function shade(hex, amt) {
     const [r, g, b] = hexRgb(hex), t = amt < 0 ? 0 : 255, p = Math.abs(amt);
@@ -1294,7 +1296,7 @@
     const match = o.ci === G.player.colorIndex;
     if (LK.orbStyle === 'polished' && PM.drawOrb) {   // js/orb-look.js, tuned in orb-lab.html
       const r = o.r * outBack(clamp((G.time - o.born) * 2.5, 0, 1));
-      PM.drawOrb(g, o.x, o.y, r, o.ci, PM.orbLook, { t: G.time, seed: o.seed, match, frac: o.life / o.maxLife, light: !o.noTimer && o.life < 1, noTimer: o.noTimer, lw: lw(1) });
+      PM.drawOrb(g, o.x, o.y, r, o.ci, PM.orbLook, { t: G.time, seed: o.seed, match, frac: o.life / o.maxLife, light: !o.noTimer && o.life < 1, noTimer: o.noTimer, lw: orbLw() });
       return;
     }
     const r = o.r * outBack(clamp((G.time - o.born) * 2.5, 0, 1)) * (1 + Math.sin(G.time * 4.2 + o.seed) * 0.05);

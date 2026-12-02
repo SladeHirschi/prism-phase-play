@@ -1142,7 +1142,17 @@
   $('overRetry').onclick = () => startLevel(G.entry);
   $('overLevels').onclick = showLevels;
   $('levelsClose').onclick = () => (G.runner && G.state === 'paused' ? showScreen('scrPause') : PM.title.show());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  // leaving the app: a run pauses (its sound fades in A.pause); anywhere else, fade everything out too, menu music
+  // included (it's on its own gain, outside A.pause), so iOS doesn't cut it off mid-sound; back again, fade it in
+  let hidAudio = false;
+  const menuFade = to => { if (!menu.src || !A.ctx) return; const g = menu.g.gain, t = A.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + 0.08); };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pause();
+      if (G.state !== 'paused') { menuFade(0); A.pause(); hidAudio = true; }
+    } else if (hidAudio) { hidAudio = false; A.resume(); menuFade((TRACKS.title.gain || 0.75) * PM.settings.music); }
+  });
   // web only (the app locks landscape): upright pauses behind the turn-sideways card; Android goes full screen and locks
   if (!NATIVE) {
     addEventListener('resize', () => { if (innerHeight > innerWidth) pause(); });
