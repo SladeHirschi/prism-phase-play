@@ -31,9 +31,13 @@
   PM.stats = {
     start(entry, retry) { runT = performance.now(); hideHint(); send('level_start', Object.assign(lv(entry), { retry: !!retry })); },
     end(result, G) {
-      const R = G.runner;
+      // per level on this phone: which try this was, and whether it's the first clear (so "tries to beat it" is one chart)
+      const R = G.runner, lid = G.entry.level.id, tries = JSON.parse(store('prismM.tries') || '{}');
+      const t = tries[lid] = tries[lid] || { n: 0, cleared: false };
+      t.n++; const firstClear = result === 'cleared' && !t.cleared; if (result === 'cleared') t.cleared = true;
+      store('prismM.tries', JSON.stringify(tries));
       send('level_end', Object.assign(lv(G.entry), { result, percent: R ? Math.floor(R.percent) : 0,
-        run_secs: Math.round((performance.now() - runT) / 1000), hits: G.player.cracks }));
+        run_secs: Math.round((performance.now() - runT) / 1000), hits: G.player.cracks, attempt: t.n, first_clear: firstClear }));
       store('prismM.ends', ++ends);
       // after the result screen has landed; if they're already back in a level, the next result asks instead
       if (ends >= 3 && W.posthogKey && !store('prismM.asked')) setTimeout(() => { if (G.state !== 'play' && G.state !== 'intro' && !document.getElementById('webFb')) askFeedback(); }, 2200);
