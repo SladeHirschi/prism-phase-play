@@ -163,10 +163,13 @@ h1 { margin: 6px 0 16px; font-size: 30px; letter-spacing: 0.06em; font-weight: 8
 .lcard .cfeats img { width: 22px; height: 22px; display: block; }
 .lcard .cfeats img:not(.on) { opacity: 0.2; filter: grayscale(1); }
 .lcard .cfeats img.on { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
-.lcard .cpct { display: flex; align-items: baseline; gap: 8px; font: 600 11px ui-monospace, Menlo, monospace; color: rgba(235,235,245,0.55); }
-.lcard .cpct b { font-size: 22px; font-weight: 800; color: #f2f2f7; }
-.lcard .cpct small { font: 700 9px var(--font); letter-spacing: 0.18em; }
-.lcard.done .cpct b, .lcard.done .cpct small { color: var(--tc); }
+/* best run as a bar, filled as far as it got; the % sits small inside */
+.lcard .cbar { position: relative; width: 82%; height: 16px; border-radius: 8px; overflow: hidden; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.18); }
+.lcard .cbar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent 60%), var(--tc); border-radius: 7px; }
+.lcard.done .cbar { border-color: var(--tc); box-shadow: 0 0 10px -2px var(--tc); }
+.lcard .cbar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10px ui-monospace, Menlo, monospace; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.9); }
+.lcard .cdots { align-items: center; }
+.lcard .cdots span { margin-left: 6px; font: 600 10px ui-monospace, Menlo, monospace; color: rgba(235,235,245,0.55); }
 /* the cleared screen's badges (desktop .wb) */
 .wbadges { z-index: 1; display: flex; gap: 26px; justify-content: center; }
 .wbadges:empty { display: none; }

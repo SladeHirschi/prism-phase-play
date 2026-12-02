@@ -930,8 +930,8 @@
         <div class="ctop"><span>${e.boss ? 'BOSS' : 'LEVEL ' + e.slot}</span>${feats}</div>
         <canvas width="${e.boss ? 240 : 400}" height="${e.boss ? 240 : 220}"></canvas>
         <div class="cname">${e.name}</div>
-        <div class="cdots">${cs.map(c => `<i style="background:${col(c)}"></i>`).join('')}</div>
-        <div class="cpct"><b>${pct}%</b><small>${r.cleared ? '&#10003; CLEARED' : r.best ? 'BEST' : 'NOT PLAYED'}</small>${n ? `<span>${got}/${n} orbs</span>` : ''}</div>`;   // no PLAY pill: tapping the centre card plays it
+        <div class="cbar"><i style="width:${pct}%"></i><span>${pct}%${r.cleared ? ' &#10003;' : ''}</span></div>
+        <div class="cdots">${cs.map(c => `<i style="background:${col(c)}"></i>`).join('')}${n ? `<span>${got}/${n} orbs</span>` : ''}</div>`;   // no PLAY pill: tapping the centre card plays it
       const cv = el.querySelector('canvas');
       if (e.boss) cv._accent = tc; else drawMotif(cv, e);
       track.appendChild(el); car.els.push(el);
