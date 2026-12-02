@@ -258,6 +258,7 @@ h1 { margin: 6px 0 16px; font-size: 30px; letter-spacing: 0.06em; font-weight: 8
 #xfade { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: #0c0d11; opacity: 0; }
 #xfade.fade { transition: opacity .22s ease; }
 #xfade.fade.on { opacity: 1; }
+#xfade.wait::after { content: 'LOADING'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 10px var(--font); letter-spacing: 0.4em; color: rgba(235,235,245,0.6); animation: tpulse 1.2s ease-in-out infinite; }
 #xfade.swipe { opacity: 1; transform: translateX(105%); background: linear-gradient(90deg, #0c0d11 70%, rgba(12,13,17,0)); width: 140%; left: -20%; transition: transform .3s cubic-bezier(.6,0,.4,1); }
 #xfade.swipe.on { transform: translateX(0); }
 #xfade.swipe.out { transform: translateX(-105%); }

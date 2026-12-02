@@ -149,13 +149,19 @@
      under it, then it uncovers. 'none' starts it straight away. */
   function goTo(fn) {
     const el = $('xfade'), k = LK.levelTrans;
-    if (!k || k === 'none' || el.dataset.busy) { fn(); return; }
+    if (el.dataset.busy) return;   // a second tap mid-transition would start the level twice
+    if (!k || k === 'none') { fn(); return; }
     el.dataset.busy = 1; el.className = k; void el.offsetWidth; el.classList.add('on');
     const cover = { fade: 230, swipe: 310, iris: 310, flash: 130 }[k] || 250;
     setTimeout(() => {
-      fn();
-      if (k === 'swipe') el.classList.add('out'); else el.classList.remove('on');
-      setTimeout(() => { el.className = ''; delete el.dataset.busy; }, 420);
+      // stay covered until the level is really up (startLevel waits on its music): uncovering early
+      // flashed the level select back for a moment. Slow loads (first play on the web) say so.
+      const slow = setTimeout(() => el.classList.add('wait'), 450);
+      Promise.resolve().then(fn).catch(e => console.warn(e)).finally(() => {
+        clearTimeout(slow); el.classList.remove('wait');
+        if (k === 'swipe') el.classList.add('out'); else el.classList.remove('on');
+        setTimeout(() => { el.className = ''; delete el.dataset.busy; }, 420);
+      });
     }, cover);
   }
   async function startLevel(entry, opts = {}) {
@@ -956,6 +962,7 @@
     const dots = $('cardDots'); dots.style.setProperty('--tc', col(rowColor(e.colors), 1.15, 1));
     dots.innerHTML = row.map(x => `<i class="${x === e ? 'on' : ''}"></i>`).join('');
     car.els.forEach((el, i) => el.classList.toggle('centre', i === car.sel));
+    if (A.ctx) A.loadTrack(trackFor(e.level)).catch(() => {});   // the centred card's music, so a tap starts at once
   }
   function layoutCards() {
     const sp = spacing(), cw = cardW();
