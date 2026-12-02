@@ -142,7 +142,7 @@
     G.phase = { k: 0, combo: 0, last: -9 }; G.phaseTrail = [];
     G.shake.v = 0; G.hitFlash = 0; G.swapFlash = 0; G.flash.a = 0; G.arrive.a = 0; G.freeze = 0; G.deathVig = 0; PM.timeScale = 1;
     I.reset(); I.enabled = true;
-    A.stopMusic(); musicStarted = false;
+    A.stopMusic(); musicStarted = false; menuMusic(false);
   }
 
   /* into a level: the screen covers (LK.levelTrans: fade, swipe, iris, flash), the level starts
@@ -1020,7 +1020,31 @@
     cardStyle = CARD_STYLES[(CARD_STYLES.indexOf(cardStyle) + 1) % CARD_STYLES.length];
     localStorage.setItem('prismM.cardStyle', cardStyle); buildCards(); paintCardUi(); layoutCards();
   };
+  /* the title track under the level select, as on desktop. Its own gain node, so a level's music
+     fading out on the shared bus can't dip or cut it; it plays on until a level starts */
+  const menu = { src: null, g: null, loading: false };
+  function menuMusic(on) {
+    const c = A.ctx; if (!c) return;
+    if (!on) {
+      if (!menu.src) return;
+      const t = c.currentTime, g = menu.g.gain;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 0.4);
+      try { menu.src.stop(t + 0.45); } catch (e) {}
+      menu.src = null; return;
+    }
+    const tr = TRACKS.title; if (!tr || menu.src || menu.loading) return;
+    menu.loading = true;
+    A.loadTrack(tr).then(buf => {
+      menu.loading = false;
+      if (menu.src || $('scrLevels').classList.contains('hidden')) return;
+      const g = c.createGain(), src = c.createBufferSource(), t = c.currentTime;
+      g.connect(c.destination); src.buffer = buf; src.loop = true; src.connect(g);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((tr.gain || 0.75) * PM.settings.music, t + 0.8);
+      src.start(t); menu.src = src; menu.g = g;
+    }).catch(() => { menu.loading = false; });
+  }
   function showLevels() {
+    menuMusic(true);
     buildCards();
     car.sel = clamp(current, 0, LEVELS.length - 1); car.pos = car.sel;
     $('gridOrbs').textContent = PM.wallet.orbs;
