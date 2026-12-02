@@ -1,7 +1,7 @@
 'use strict';
 /* THE CLEARED SCREEN — desktop's js/cleared-lab.js GAME_LOOK, for the phone.
-   The run's own cube (its cracks too) faces forward above CLEARED with the orbs it caught going round it;
-   under the word a row of real orbs pops in one by one (ring + sparks), the Orbs stat counting up.
+   The run's own cube (its cracks too) faces forward above CLEARED. (The orbs round it and the row
+   under the word were taken out 2026-12-01; the Orbs stat shows its total straight away.)
    Rays in the level's colours turn behind, the arena is blurred, and a shine runs through CLEARED.
    game.js calls PM.wonHero.show() from showWon; LK.wonHero = false turns it off (the echoes come back). */
 (function () {
@@ -14,8 +14,6 @@
     #scrWon > .whcv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;}
     #scrWon > #wonBack{z-index:-1;} #scrWon > #wonFront{z-index:5;}
     #scrWon.hero{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
-    #wonPips{display:none;z-index:1;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%;margin:-4px 0 2px;}
-    #scrWon.hero #wonPips{display:flex;} #wonPips i{width:22px;height:22px;} #wonPips.dense i{width:15px;height:15px;}
     /* the shine: each letter sweeps in turn (its own delay), so it runs across the word */
     #scrWon.hero #wonWord span{background:linear-gradient(100deg,#eef1f6 0 40%,var(--g1) 45%,#fff 50%,var(--g2) 55%,#eef1f6 60% 100%) 0 0/300% 100%;
       -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
@@ -54,13 +52,7 @@
     cols = colorSet(entry.colors).map(c => col(c, 1.1, 1));
     S.style.setProperty('--g1', cols[0]); S.style.setProperty('--g2', cols[1 % cols.length]);
     t0 = performance.now() / 1000; eyes = null; evs = [];
-    const run = (g.runCaught || []).slice(0, 24);
-    orbs = run.map((o, i) => ({ ci: o.ci, fresh: o.fresh, r: 13, born: -9, life: 5, maxLife: 5, seed: i * 1.7, noTimer: true, x: 0, y: 0, gone: false }));
-    /* the +N counts up as the new ones land */
-    gainN = 0; const ge = gainEl(); if (ge) ge.textContent = '+0';
-    let pr = $('wonPips'); if (!pr) { pr = document.createElement('div'); pr.id = 'wonPips'; $('wonWord').after(pr); }
-    pr.innerHTML = orbs.map(() => '<i></i>').join(''); pr.classList.toggle('dense', orbs.length > 14);
-    orbs.forEach((o, i) => evs.push({ i, at: 0.9 + i * Math.min(0.32, 2.6 / Math.max(1, orbs.length)), done: false, pip: pr.children[i], po: Object.assign({}, o) }));
+    orbs = [];
     requestAnimationFrame(tick);
   }
 

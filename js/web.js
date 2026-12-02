@@ -67,7 +67,7 @@
 
   // dev-only buttons: the Piece Lab, and takes (they save through the dev server)
   // hidden, not removed: game.js wires them up and stops at a missing one
-  for (const b of ['pauseLab', 'pauseTake', 'wonTake', 'overTake']) { const el = document.getElementById(b); if (el) el.style.display = 'none'; }
+  for (const b of ['pauseLab', 'pauseTake', 'wonTake', 'overTake', 'setOrbLab']) { const el = document.getElementById(b); if (el) el.style.display = 'none'; }
 
   /* ---------------- iPhone Safari: full screen only from the home screen ---------------- */
   let hint = null;

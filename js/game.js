@@ -825,11 +825,10 @@
   }
   function showWon() {
     const e = G.entry; current = LEVELS.indexOf(e);
-    const r = progress[e.level.id] || {}, n = (e.level.orbs || []).length, hits = G.player.cracks;
+    const hits = G.player.cracks;
     $('wonEyebrow').textContent = named(e);
     $('wonResults').innerHTML = stat('Hits', hits ? hits : '<i class="badge"></i>NO HIT')
-      + stat('Orbs', `<span class="gain">+${G.earned || 0}</span>`)
-      + stat('Collected', `${(r.orbs || []).length} / ${n}`);
+      + stat('Orbs', `<span class="gain">+${G.earned || 0}</span>`);
     const next = LEVELS[current + 1];
     $('wonWord').innerHTML = [...'CLEARED'].map((c, i) => `<span style="animation-delay:${(0.15 + i * 0.06).toFixed(2)}s">${c}</span>`).join('');
     paintColors(e, $('wonEchoes'), true);
@@ -885,8 +884,7 @@
      the track follows the finger, a flick carries on by its speed, and a spring
      settles on a card. A tap on a side card brings it to the centre; on the
      centre card, PLAY starts it and anywhere else opens its launch screen. */
-  const CARD_STYLES = ['glass', 'toy', 'poster', 'minimal'];
-  let cardStyle = localStorage.getItem('prismM.cardStyle') || 'glass';
+  const cardStyle = 'glass';   // the style switcher is gone; glass for everyone
   const car = { pos: 0, sel: 0, drag: null, loop: 0, last: 0, els: [] };
   // as wide as fits: the 16:9 preview plus ~120px of text has to clear the head and foot
   const cardW = () => Math.min(330, innerWidth * 0.42, (innerHeight - 235) / 0.5625);
@@ -911,7 +909,6 @@
   function buildCards() {
     const track = $('cardTrack'); track.innerHTML = ''; car.els = [];
     $('scrLevels').className = 'screen cards s-' + cardStyle;
-    $('cardStyle').textContent = 'Style: ' + cardStyle;
     for (const e of LEVELS) {
       const r = progress[e.level.id] || {}, n = (e.level.orbs || []).length, got = (r.orbs || []).length, tc = rowColor(e.colors), cs = colorSet(e.colors);
       const el = document.createElement('div');
@@ -1016,10 +1013,8 @@
   });
   $('cardPrev').onclick = () => goCard(car.sel - 1);
   $('cardNext').onclick = () => goCard(car.sel + 1);
-  $('cardStyle').onclick = () => {
-    cardStyle = CARD_STYLES[(CARD_STYLES.indexOf(cardStyle) + 1) % CARD_STYLES.length];
-    localStorage.setItem('prismM.cardStyle', cardStyle); buildCards(); paintCardUi(); layoutCards();
-  };
+  $('levelsShop').onclick = () => { A.unlock(); A.play('ui'); showShop(); };
+
   /* the title track under the level select, as on desktop. Its own gain node, so a level's music
      fading out on the shared bus can't dip or cut it; it plays on until a level starts */
   const menu = { src: null, g: null, loading: false };
